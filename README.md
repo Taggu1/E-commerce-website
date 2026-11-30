@@ -1,5 +1,6 @@
 # Kilim store - front-end (Neo-Brutalism style) (Phase 1, Part 3: extra pages)
 
+
 Plain HTML/CSS/JS. No build step: open `index.html` or `products.html` in a browser (or use VS Code "Live Server").
 
 ## Pages
