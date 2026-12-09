@@ -25,9 +25,12 @@
   async function render(){
     const ticket=++latest;
     $('grid').setAttribute('aria-busy','true');
+    $('empty').hidden=true;
+    $('grid').innerHTML='<p class="muted" role="status">Loading products…</p>';
     try{
       const {products}=await API.getProducts(params());
       if(ticket!==latest)return;                 // a newer request already answered
+      Store.registerProducts(products);
       $('grid').innerHTML=products.map(cardHTML).join('');
       $('count').textContent=products.length;
       $('empty').hidden=products.length>0;

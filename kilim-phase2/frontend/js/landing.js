@@ -4,12 +4,17 @@
   const $=id=>document.getElementById(id);
 
   (async function(){
+    $('featured').innerHTML='<p class="muted" role="status">Loading featured products…</p>';
+    $('cats').innerHTML='<p class="muted" role="status">Loading categories…</p>';
     try{
       const [featured,all,cats]=await Promise.all([
         API.getProducts({featured:'true',limit:6}),
         API.getProducts(),
         API.getCategories()
       ]);
+
+      Store.registerProducts(all.products);
+      Store.registerProducts(featured.products);
 
       $('featured').innerHTML=featured.products.map(cardHTML).join('');
       $('featured-empty').hidden=featured.products.length>0;
@@ -27,6 +32,7 @@
       $('stat-from').textContent=Number.isFinite(cheapest)?money(cheapest):'—';
     }catch(err){
       $('featured').innerHTML=`<p class="error">Could not load the shop: ${esc(err.message)}</p>`;
+      $('cats').innerHTML=`<p class="error">Could not load categories: ${esc(err.message)}</p>`;
       $('featured-empty').hidden=true;
     }
   })();

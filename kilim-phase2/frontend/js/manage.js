@@ -17,7 +17,7 @@
       name:$('p-name').value.trim(),
       category:$('p-category').value.trim(),
       price:$('p-price').value,
-      oldPrice:$('p-oldPrice').value,
+      oldPrice:$('p-oldPrice').value===''?null:$('p-oldPrice').value,
       stock:$('p-stock').value,
       rating:$('p-rating').value,
       reviews:$('p-reviews').value,
@@ -28,7 +28,7 @@
       shape:$('p-shape').value,
       featured:$('p-featured').checked
     };
-    ['price','oldPrice','stock','rating','reviews','hue'].forEach(k=>{
+    ['stock','rating','reviews','hue'].forEach(k=>{
       if(data[k]===''||data[k]===null)delete data[k];
     });
     return data;
@@ -64,10 +64,22 @@
     $('cancel-btn').hidden=true;
   }
 
+  async function drawCategories(){
+    try{
+      const cats=await API.getCategories();
+      $('category-list').innerHTML=cats.map(c=>`<option value="${esc(c.name)}"></option>`).join('');
+    }catch(err){
+      Store.toast('Could not load category suggestions: '+err.message);
+    }
+  }
+
   async function drawTable(){
     const tbody=$('rows');
+    tbody.innerHTML='<tr><td colspan="6" class="muted" role="status">Loading products…</td></tr>';
+    $('rows-empty').hidden=true;
     try{
       const {products}=await API.getProducts({sort:'name'});
+      Store.registerProducts(products);
       $('product-count').textContent=products.length;
       tbody.innerHTML=products.map(p=>`<tr>
         <td><a href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a></td>
@@ -92,9 +104,10 @@
           await API.deleteProduct(p.id);
           if(editingId===p.id)resetForm();
           say(`Deleted "${p.name}".`);
-          await drawTable();
-          await drawOrders();
-          if(window.Store.loadCatalog)window.Store.loadCatalog().catch(()=>{});
+          await Promise.all([drawTable(),drawOrders(),drawCategories()]);
+          if(window.Store.loadCatalog){
+            window.Store.loadCatalog(true).catch(err=>Store.toast('Catalog refresh failed: '+err.message));
+          }
         }catch(err){say(err.message,'bad')}
       });
     }catch(err){
@@ -104,6 +117,8 @@
 
   async function drawOrders(){
     const tbody=$('order-rows');
+    tbody.innerHTML='<tr><td colspan="7" class="muted" role="status">Loading orders…</td></tr>';
+    $('orders-empty').hidden=true;
     try{
       const {orders}=await API.getOrders();
       $('order-count').textContent=orders.length;
@@ -126,6 +141,7 @@
     e.preventDefault();
     const btn=$('submit-btn');
     btn.disabled=true;
+    btn.textContent='Saving…';
     try{
       const data=formData();
       if(editingId){
@@ -136,18 +152,21 @@
         say('Product added.');
       }
       resetForm();
-      await drawTable();
-      await drawOrders();
-      if(window.Store.loadCatalog)window.Store.loadCatalog().catch(()=>{});
+      await Promise.all([drawTable(),drawOrders(),drawCategories()]);
+      if(window.Store.loadCatalog){
+        window.Store.loadCatalog(true).catch(err=>Store.toast('Catalog refresh failed: '+err.message));
+      }
     }catch(err){
       say(err.errors&&err.errors.length?err.errors.join(' '):err.message,'bad');
     }finally{
       btn.disabled=false;
+      btn.textContent=editingId?'Save changes':'Add product';
     }
   });
 
   $('cancel-btn').onclick=()=>{resetForm();say('')};
 
+  drawCategories();
   drawTable();
   drawOrders();
 })();

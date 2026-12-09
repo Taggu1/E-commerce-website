@@ -39,8 +39,8 @@
     const get=a=>e.target.closest(`[data-${a}]`);
     let b;
     if(b=get('rm'))Cart.remove(b.dataset.rm);
-    else if(b=get('inc')){const l=Cart.items().find(i=>i.key===b.dataset.inc);Cart.setQty(l.key,l.qty+1)}
-    else if(b=get('dec')){const l=Cart.items().find(i=>i.key===b.dataset.dec);l.qty>1?Cart.setQty(l.key,l.qty-1):Cart.remove(l.key)}
+    else if(b=get('inc')){const l=Cart.items().find(i=>i.key===b.dataset.inc);if(l)Cart.setQty(l.key,l.qty+1)}
+    else if(b=get('dec')){const l=Cart.items().find(i=>i.key===b.dataset.dec);if(l)(l.qty>1?Cart.setQty(l.key,l.qty-1):Cart.remove(l.key))}
   });
   window.addEventListener('cart:change',render);
 
@@ -105,10 +105,12 @@
   (async function init(){
     try{await Store.loadCatalog()}
     catch(err){
+      $('cart-loading').hidden=true;
       $('empty').hidden=false;
       $('empty').innerHTML=`<h2>The shop is not answering</h2><p class="muted">${esc(err.message)}</p><a class="btn" href="products.html">Try the shop page</a>`;
       return;
     }
+    $('cart-loading').hidden=true;
     render();
   })();
 })();

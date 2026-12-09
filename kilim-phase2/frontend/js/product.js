@@ -14,6 +14,7 @@
     const id=new URLSearchParams(location.search).get('id');
     if(!id){notFound();return}
 
+    root.innerHTML='<p class="muted" role="status">Loading product…</p>';
     let p;
     try{p=await API.getProduct(id)}
     catch(err){
@@ -22,6 +23,7 @@
         <p class="muted">${esc(err.message)}</p><a class="btn" href="products.html">Back to shop</a></div>`;
       return;
     }
+    Store.registerProducts([p]);
 
     document.title=p.name+' | Kilim';
     const out=p.stock===0;
@@ -79,8 +81,12 @@
     // related items, same category, from the API
     try{
       const {products}=await API.getProducts({category:p.category});
+      Store.registerProducts(products);
       const rel=products.filter(x=>x.id!==p.id).slice(0,4);
       if(rel.length){document.getElementById('related').innerHTML=rel.map(cardHTML).join('');document.getElementById('related-wrap').hidden=false}
-    }catch(err){/* related items are optional: the page still works without them */}
+    }catch(err){
+      document.getElementById('related').innerHTML=`<p class="error">Could not load related products: ${esc(err.message)}</p>`;
+      document.getElementById('related-wrap').hidden=false;
+    }
   })();
 })();
