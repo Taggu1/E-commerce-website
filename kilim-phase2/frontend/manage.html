@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage | Kilim</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23FF5CAA' stroke='%23000' stroke-width='6'/%3E%3Ctext x='32' y='46' font-family='Arial Black,Arial' font-size='36' font-weight='900' text-anchor='middle' fill='%23000'%3EK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/manage.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/common.js" defer></script>
+  <script src="js/manage.js" defer></script>
+</head>
+<body data-page="manage">
+  <div id="site-header"></div>
+
+  <main class="container section">
+    <h1>Manage products</h1>
+    <p class="muted">Add, edit and delete the items in the shop. Everything you change here is saved in MongoDB, so it is still there after a restart.</p>
+
+    <div class="admin">
+      <form class="card-surface admin__form" id="product-form" novalidate>
+        <h2 id="form-title">Add a product</h2>
+        <p class="form-msg" id="form-msg" role="status"></p>
+
+        <div class="field">
+          <label for="p-name">Name</label>
+          <input id="p-name" name="name" required>
+        </div>
+        <div class="field">
+          <label for="p-category">Category</label>
+          <input id="p-category" name="category" list="category-list" required>
+          <datalist id="category-list">
+            <option>Textiles</option><option>Kitchen</option><option>Lighting</option><option>Decor</option>
+          </datalist>
+        </div>
+        <div class="two">
+          <div class="field"><label for="p-price">Price (EGP)</label><input id="p-price" name="price" type="number" min="0" step="1" required></div>
+          <div class="field"><label for="p-oldPrice">Old price</label><input id="p-oldPrice" name="oldPrice" type="number" min="0" step="1" placeholder="optional"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="p-stock">Stock</label><input id="p-stock" name="stock" type="number" min="0" step="1" value="0"></div>
+          <div class="field"><label for="p-rating">Rating (0-5)</label><input id="p-rating" name="rating" type="number" min="0" max="5" step="0.1" value="0"></div>
+        </div>
+        <div class="field">
+          <label for="p-reviews">Number of reviews</label>
+          <input id="p-reviews" name="reviews" type="number" min="0" step="1" value="0">
+        </div>
+        <div class="field">
+          <label for="p-blurb">Short description</label>
+          <textarea id="p-blurb" name="blurb" rows="3"></textarea>
+        </div>
+        <div class="field">
+          <label for="p-details">Details (one per line)</label>
+          <textarea id="p-details" name="details" rows="3" placeholder="100% wool&#10;160 × 230 cm"></textarea>
+        </div>
+        <div class="field">
+          <label for="p-colors">Colours (comma separated)</label>
+          <input id="p-colors" name="colors" placeholder="Rust, Indigo, Sand">
+        </div>
+        <div class="two">
+          <div class="field"><label for="p-hue">Artwork hue (0-360)</label><input id="p-hue" name="hue" type="number" min="0" max="360" step="1" value="210"></div>
+          <div class="field"><label for="p-shape">Artwork shape</label>
+            <select id="p-shape" name="shape">
+              <option value="stripes">Stripes</option><option value="bowl">Bowl</option><option value="board">Board</option>
+              <option value="lamp">Lamp</option><option value="candle">Candle</option><option value="vase">Vase</option>
+              <option value="grid">Grid</option><option value="basket">Basket</option>
+            </select>
+          </div>
+        </div>
+        <label class="check"><input id="p-featured" name="featured" type="checkbox"> Show on the landing page</label>
+
+        <div class="form-actions">
+          <button class="btn" id="submit-btn" type="submit">Add product</button>
+          <button class="btn btn--ghost" id="cancel-btn" type="button" hidden>Cancel edit</button>
+        </div>
+      </form>
+
+      <section class="card-surface admin__table">
+        <h2>Products in the shop (<span id="product-count">&ndash;</span>)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Home</th><th>Actions</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="rows-empty" hidden>No products yet. Add the first one on the left.</p>
+      </section>
+    </div>
+
+    <section class="card-surface orders">
+      <h2>Orders from visitors (<span id="order-count">&ndash;</span>)</h2>
+      <p class="muted">Every order placed at checkout is saved in the second collection, <code>orders</code>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Order</th><th>Customer</th><th>City</th><th>Items</th><th>Total</th><th>Status</th><th>Placed</th></tr></thead>
+          <tbody id="order-rows"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="orders-empty" hidden>No orders yet. Place one from the cart page to see it here.</p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>
