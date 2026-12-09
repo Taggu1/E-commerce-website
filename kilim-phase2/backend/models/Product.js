@@ -1,6 +1,8 @@
 /* Product.js - the MAIN collection: everything the shop displays. */
 const mongoose = require('mongoose');
 
+const SHAPES = ['stripes', 'bowl', 'board', 'lamp', 'candle', 'vase', 'grid', 'basket'];
+
 const productSchema = new mongoose.Schema(
   {
     name: {
@@ -27,9 +29,18 @@ const productSchema = new mongoose.Schema(
     blurb: { type: String, default: '', trim: true, maxlength: [400, 'blurb is too long'] },
     details: { type: [String], default: [] },
     colors: { type: [String], default: [] },
-    image: { type: String, default: '' },
-    hue: { type: Number, default: 210 },
-    shape: { type: String, default: 'bowl' },
+    image: { type: String, default: '', trim: true },
+    hue: {
+      type: Number,
+      default: 210,
+      min: [0, 'hue must be 0-360'],
+      max: [360, 'hue must be 0-360'],
+    },
+    shape: {
+      type: String,
+      enum: { values: SHAPES, message: `shape must be one of: ${SHAPES.join(', ')}` },
+      default: 'bowl',
+    },
     featured: { type: Boolean, default: false },
   },
   { timestamps: true }

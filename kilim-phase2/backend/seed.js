@@ -5,12 +5,12 @@ const mongoose = require('mongoose');
 const Product = require('./models/Product');
 const products = require('./data');
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/kilim';
+const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/kilim';
 
 (async () => {
   try {
-    await mongoose.connect(MONGODB_URI);
-    console.log(`Connected to ${MONGODB_URI}`);
+    await mongoose.connect(MONGO_URI);
+    console.log(`Connected to ${MONGO_URI}`);
 
     const removed = await Product.deleteMany({});
     console.log(`Removed ${removed.deletedCount} old product(s).`);
