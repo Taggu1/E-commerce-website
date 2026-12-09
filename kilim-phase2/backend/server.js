@@ -13,7 +13,7 @@ const Order = require('./models/Order');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/kilim';
+const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/kilim';
 
 /* prices/limits live here so the client can never set its own total */
 const SHIPPING = 75;
@@ -84,9 +84,9 @@ app.get(
 app.get(
   '/api/products/:id',
   wrap(async (req, res) => {
-    if (!isId(req.params.id)) return res.status(400).json({ message: 'Invalid product id' });
+    if (!isId(req.params.id)) return res.status(400).json({ error: 'Invalid product id' });
     const product = await Product.findById(req.params.id);
-    if (!product) return res.status(404).json({ message: 'Product not found' });
+    if (!product) return res.status(404).json({ error: 'Product not found' });
     res.json({ product });
   })
 );
@@ -96,15 +96,15 @@ app.post(
   '/api/products',
   wrap(async (req, res) => {
     const body = req.body || {};
-    const missing = ['name', 'category', 'price'].filter((f) => body[f] === undefined || body[f] === '');
+    const missing = ['name', 'category', 'price'].filter((f) => body[f] === undefined || body[f] === '' || body[f] === null);
     if (missing.length) {
-      return res.status(400).json({ message: `Missing required field(s): ${missing.join(', ')}`, errors: missing });
+      return res.status(400).json({ error: `Missing required field(s): ${missing.join(', ')}`, errors: missing });
     }
     const product = await Product.create({
       name: body.name,
       category: body.category,
       price: body.price,
-      oldPrice: body.oldPrice === '' || body.oldPrice === undefined ? null : body.oldPrice,
+      oldPrice: body.oldPrice === '' || body.oldPrice === undefined || body.oldPrice === null ? null : body.oldPrice,
       rating: body.rating,
       reviews: body.reviews,
       stock: body.stock,
@@ -124,18 +124,37 @@ app.post(
 app.put(
   '/api/products/:id',
   wrap(async (req, res) => {
-    if (!isId(req.params.id)) return res.status(400).json({ message: 'Invalid product id' });
+    if (!isId(req.params.id)) return res.status(400).json({ error: 'Invalid product id' });
     const body = req.body || {};
     const update = {};
-    ['name', 'category', 'price', 'oldPrice', 'rating', 'reviews', 'stock', 'blurb', 'image', 'hue', 'shape'].forEach((f) => {
-      if (body[f] !== undefined) update[f] = body[f] === '' ? null : body[f];
+
+    /* Required strings and enum fields keep their value so empty/invalid triggers 400. */
+    ['name', 'category', 'shape'].forEach((f) => {
+      if (body[f] !== undefined) update[f] = body[f];
     });
+    /* Optional strings stay empty strings instead of becoming null. */
+    ['blurb', 'image'].forEach((f) => {
+      if (body[f] !== undefined) update[f] = body[f] === null ? '' : String(body[f]);
+    });
+    /* oldPrice is nullable (clearing it in the form removes the sale badge). */
+    if (body.oldPrice !== undefined) {
+      update.oldPrice = body.oldPrice === '' || body.oldPrice === null ? null : body.oldPrice;
+    }
+    if (body.price !== undefined) {
+      update.price = body.price === '' ? null : body.price;
+    }
+    ['rating', 'reviews', 'stock'].forEach((f) => {
+      if (body[f] !== undefined) update[f] = body[f] === '' || body[f] === null ? 0 : body[f];
+    });
+    if (body.hue !== undefined) {
+      update.hue = body.hue === '' || body.hue === null ? 210 : body.hue;
+    }
     if (body.details !== undefined) update.details = toArray(body.details);
     if (body.colors !== undefined) update.colors = toArray(body.colors);
     if (body.featured !== undefined) update.featured = body.featured === true || body.featured === 'true';
 
     const product = await Product.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true });
-    if (!product) return res.status(404).json({ message: 'Product not found' });
+    if (!product) return res.status(404).json({ error: 'Product not found' });
     res.json({ message: 'Product updated', product });
   })
 );
@@ -144,9 +163,9 @@ app.put(
 app.delete(
   '/api/products/:id',
   wrap(async (req, res) => {
-    if (!isId(req.params.id)) return res.status(400).json({ message: 'Invalid product id' });
+    if (!isId(req.params.id)) return res.status(400).json({ error: 'Invalid product id' });
     const product = await Product.findByIdAndDelete(req.params.id);
-    if (!product) return res.status(404).json({ message: 'Product not found' });
+    if (!product) return res.status(404).json({ error: 'Product not found' });
     res.json({ message: 'Product deleted', product });
   })
 );
@@ -176,29 +195,36 @@ app.post(
     const missing = ['customerName', 'phone', 'address', 'city'].filter((f) => !text(body[f]));
     if (!Array.isArray(body.items) || body.items.length === 0) missing.push('items');
     if (missing.length) {
-      return res.status(400).json({ message: `Missing required field(s): ${missing.join(', ')}`, errors: missing });
+      return res.status(400).json({ error: `Missing required field(s): ${missing.join(', ')}`, errors: missing });
     }
 
     const ids = body.items.map((i) => String(i.productId || i.product || i.id || ''));
     if (ids.some((id) => !isId(id))) {
-      return res.status(400).json({ message: 'Every order item needs a valid productId' });
+      return res.status(400).json({ error: 'Every order item needs a valid productId' });
     }
 
     const found = await Product.find({ _id: { $in: ids } });
     const byId = new Map(found.map((p) => [String(p._id), p]));
 
+    /* Combine quantities per productId so duplicate lines (different colours) cannot exceed stock. */
+    const requestedById = new Map();
     const items = [];
     for (const raw of body.items) {
       const id = String(raw.productId || raw.product || raw.id);
       const product = byId.get(id);
-      if (!product) return res.status(404).json({ message: `Product not found: ${id}` });
-      const qty = Number(raw.qty) || 1;
+      if (!product) return res.status(404).json({ error: `Product not found: ${id}` });
+
+      const qty = raw.qty === undefined ? 1 : Number(raw.qty);
       if (!Number.isInteger(qty) || qty < 1) {
-        return res.status(400).json({ message: 'Each item needs a whole qty of 1 or more' });
+        return res.status(400).json({ error: 'Each item needs a whole qty of 1 or more' });
       }
-      if (qty > product.stock) {
-        return res.status(400).json({ message: `Only ${product.stock} left of ${product.name}` });
+
+      const combinedQty = (requestedById.get(id) || 0) + qty;
+      if (combinedQty > product.stock) {
+        return res.status(400).json({ error: `Only ${product.stock} left of ${product.name}` });
       }
+      requestedById.set(id, combinedQty);
+
       items.push({ product: product._id, name: product.name, color: text(raw.color), price: product.price, qty });
     }
 
@@ -224,8 +250,12 @@ app.post(
       promoCode: rate ? code : '',
     });
 
-    /* keep stock honest: an order takes the items out of the shop */
-    await Promise.all(items.map((i) => Product.updateOne({ _id: i.product }, { $inc: { stock: -i.qty } })));
+    /* keep stock honest: an order takes the combined qty per product out of the shop */
+    await Promise.all(
+      Array.from(requestedById.entries()).map(([id, totalQty]) =>
+        Product.updateOne({ _id: id }, { $inc: { stock: -totalQty } })
+      )
+    );
 
     res.status(201).json({ message: 'Order placed', order });
   })
@@ -251,38 +281,38 @@ app.get('/api/health', (req, res) => {
 
 /* unknown /api route -> 404 (the frontend still gets index.html for normal paths) */
 app.use('/api', (req, res) => {
-  res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
+  res.status(404).json({ error: `Route not found: ${req.method} ${req.originalUrl}` });
 });
 
 /* ---------------- error handler ---------------- */
 app.use((err, req, res, next) => {
   if (err.name === 'ValidationError') {
     return res.status(400).json({
-      message: 'Validation failed',
+      error: 'Validation failed',
       errors: Object.values(err.errors).map((e) => e.message),
     });
   }
   if (err.name === 'CastError') {
-    return res.status(400).json({ message: `Invalid value for ${err.path}` });
+    return res.status(400).json({ error: `Invalid value for ${err.path}` });
   }
   if (err.type === 'entity.parse.failed') {
-    return res.status(400).json({ message: 'Request body must be valid JSON' });
+    return res.status(400).json({ error: 'Request body must be valid JSON' });
   }
   if (err.code === 11000) {
-    return res.status(400).json({ message: 'That value already exists', errors: Object.keys(err.keyValue || {}) });
+    return res.status(400).json({ error: 'That value already exists', errors: Object.keys(err.keyValue || {}) });
   }
   console.error(err);
-  res.status(500).json({ message: 'Something went wrong on the server' });
+  res.status(500).json({ error: 'Something went wrong on the server' });
 });
 
 /* ---------------- start ---------------- */
 async function start() {
   try {
-    await mongoose.connect(MONGODB_URI);
-    console.log(`MongoDB connected: ${MONGODB_URI}`);
+    await mongoose.connect(MONGO_URI);
+    console.log(`MongoDB connected: ${MONGO_URI}`);
   } catch (err) {
     console.error('\nCould not connect to MongoDB:', err.message);
-    console.error('Start MongoDB first, or set MONGODB_URI in backend/.env (see README, step 2).');
+    console.error('Start MongoDB first, or set MONGO_URI in backend/.env (see README).');
     process.exit(1);
   }
   app.listen(PORT, () => {
