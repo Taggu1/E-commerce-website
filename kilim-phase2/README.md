@@ -1,163 +1,247 @@
-# Kilim - handmade home goods store (Phase 2)
+# Kilim — Handmade Home Goods Store (Phase 2)
 
-A small e-commerce site for handmade Egyptian home goods: kilims, stoneware, brass lights and
-baskets. Phase 1 built the pages in plain HTML/CSS/JS; **Phase 2 adds a Node.js + Express +
-MongoDB back-end and connects every page to it**, so the products, the changes you make and the
-orders visitors place are all saved in the database and survive a restart.
+An e-commerce web application for handmade Egyptian home goods — kilims, stoneware, brass lighting, and woven decor — built in plain HTML/CSS/JS (Neo-Brutalism design) for Phase 1 and backed by a **Node.js + Express + MongoDB (Mongoose)** REST API in Phase 2. Every product, filter query, inventory update, and customer order is persisted in MongoDB.
 
-## Team members
+---
 
-> **Fill this table in before submitting.** Replace the names, student IDs and contributions
-> with your real ones (same team as Phase 1). The marker checks that every member has a main
-> contribution they can explain.
+## Team Members
 
-| Full name | Student ID | Main contribution |
-|---|---|---|
-| TODO - name | TODO - ID | Phase 2 back-end: models, `server.js` routes, `seed.js` |
-| TODO - name | TODO - ID | Front-end wiring: `api.js`, landing + listing + details pages |
-| TODO - name | TODO - ID | Manage page (add/edit/delete), README, screenshots, testing |
+> Fill in the **Main contribution** column before final submission.
 
-## Tech stack
+| # | Full name | Student ID | Main contribution |
+|---|-----------|------------|-------------------|
+| 1 | مروان محمد علي ابراهيم السيد | 2401242828 | TODO |
+| 2 | يوسف سيد حسين سعد | 2401246144 | TODO |
+| 3 | محمود محمد عبد الحميد حسين | 2401243050 | TODO |
+| 4 | ياسين محمد منير محمد بشرى اسماعيل | 2401243044 | TODO |
+| 5 | مصطفى أحمد إبراهيم رجب | 2401245992 | TODO |
+| 6 | مروان محمد قاسم محمد علي | 2401249134 | TODO |
+| 7 | هشام محمد رشاد قطب علي العسال | 2401248694 | TODO |
+| 8 | يوسف محمد علي عبد الجواد | 2401241115 | TODO |
 
-**Front-end:** HTML5, CSS3 (custom properties, no framework, Neo-Brutalism design), vanilla
-JavaScript (ES2017+, `fetch`, `async/await`), `localStorage` for the cart.
+---
 
-**Back-end:** Node.js, Express 4, MongoDB with Mongoose 8, `dotenv` for configuration,
-`cors` for the Live Server case, `nodemon` for development.
+## Tech Stack
 
-## What you need to install
+- **Front-end:** HTML5, CSS3 (custom design tokens, Neo-Brutalism styling, automatic light & dark mode via `@media (prefers-color-scheme: dark)`), Vanilla JavaScript (`fetch`, `async/await`, `localStorage` for shopping cart persistence).
+- **Back-end:** Node.js (v18+), Express `^4.21.2`, MongoDB with Mongoose `^8.9.5`, `dotenv` `^16.4.5`, `cors` `^2.8.5`, `nodemon` `^3.1.9` (dev).
 
-1. **Node.js 18 or newer** - https://nodejs.org (the LTS installer is fine).
-2. **MongoDB Community Server** - https://www.mongodb.com/try/download/community
-   - **Windows:** run the installer, keep "Install MongoDB as a Service" ticked, so it starts
-     with the computer. It listens on `mongodb://127.0.0.1:27017`.
-   - **macOS (Homebrew):** `brew tap mongodb/brew && brew install mongodb-community && brew services start mongodb-community`
-   - **Ubuntu:** follow the official "Install MongoDB Community Edition on Ubuntu" steps, then
-     `sudo systemctl start mongod`.
-   - **No local install?** Create a free cluster on MongoDB Atlas, copy its connection string and
-     put it in `backend/.env` as `MONGODB_URI` (add `/kilim` before the `?` to name the database).
+---
 
-## How to run
+## Project Structure
 
-```bash
-# from the project root (the folder that holds backend/ and frontend/)
-npm install        # installs the backend dependencies too
-npm run seed       # fills the products collection with 12 products
-npm run dev        # starts the server on http://localhost:5000
-```
-
-Then open **http://localhost:5000** - Express serves the front-end pages and the API together,
-so nothing else is needed.
-
-`npm start` runs the same server without the file watcher.
-
-### Environment variables
-
-Copy `backend/.env.example` to `backend/.env` if you need to change anything:
-
-```
-PORT=5000
-MONGODB_URI=mongodb://127.0.0.1:27017/kilim
-```
-
-Both have defaults in the code, so the project runs without a `.env` file on a normal local
-MongoDB install. `.env` is in `.gitignore`: **never commit it.**
-
-## Project structure
-
-```
-kilim-phase2/
+```text
+E-commerce-website/
 ├── backend/
-│   ├── server.js          Express app: static front-end + all API routes
 │   ├── models/
-│   │   ├── Product.js     main collection (what the shop shows)
-│   │   └── Order.js       second collection (a visitor creates one)
-│   ├── data.js            the 12 products used by the seed
-│   ├── seed.js            npm run seed
-│   ├── package.json
-│   └── .env.example
+│   │   ├── Product.js       # Main collection schema (products)
+│   │   └── Order.js         # Second collection schema (visitor orders)
+│   ├── .env.example         # Example environment variables (no secrets)
+│   ├── data.js              # 12 realistic seed products
+│   ├── package.json         # Backend dependencies & scripts (seed, dev, start)
+│   ├── seed.js              # Database seeder (npm run seed)
+│   └── server.js            # Express server: REST API + static frontend
 ├── frontend/
-│   ├── index.html         landing page (featured cards from the API)
-│   ├── products.html      listing + search / category / price / sort
-│   ├── product.html       details page, one product
-│   ├── cart.html          cart + checkout (creates an order)
-│   ├── manage.html        add / edit / delete products, read the orders
-│   ├── css/               base.css (tokens, dark theme) + one file per page
-│   └── js/                api.js (all fetches), common.js, one file per page
-├── docs/screenshots/      light and dark screenshots of the main pages
+│   ├── css/
+│   │   ├── base.css         # Shared tokens, components, header/footer, dark theme
+│   │   ├── landing.css      # Landing page styles
+│   │   ├── products.css     # Shop listing & filter sidebar styles
+│   │   ├── product.css      # Product details gallery & options styles
+│   │   ├── cart.css         # Cart & checkout form styles
+│   │   └── manage.css       # Admin CRUD & orders table styles
+│   ├── js/
+│   │   ├── api.js           # Shared fetch wrapper (window.API)
+│   │   ├── common.js        # Shared header/footer, cart, card markup, toasts
+│   │   ├── landing.js       # Landing page API wiring
+│   │   ├── products.js      # Listing page filters & sorting via API
+│   │   ├── product.js       # Details page & related products via API
+│   │   ├── cart.js          # Cart totals, promo code, checkout POST /api/orders
+│   │   └── manage.js        # Product CRUD & visitor orders list
+│   ├── index.html           # Landing page
+│   ├── products.html        # Shop listing page
+│   ├── product.html         # Product details page (?id=...)
+│   ├── cart.html            # Shopping cart & checkout page
+│   ├── manage.html          # Manage products & view orders
+│   └── README.md
+├── docs/
+│   └── screenshots/         # Light & dark mode screenshots
+├── .gitignore               # Ignores node_modules/, .env, logs
+├── package.json             # Optional root helper scripts forwarding to backend/
 └── README.md
 ```
 
-## Database
+---
 
-Two collections, both defined with Mongoose:
+## How to Run
 
-**`products`** (main, 12 seeded documents): `name`*, `category`*, `price`*, `oldPrice`,
-`rating`, `reviews`, `stock`, `blurb`, `details[]`, `colors[]`, `image`, `hue`, `shape`,
-`featured`, plus `createdAt` / `updatedAt`. `*` = required.
+### Prerequisites
 
-**`orders`** (second collection, created by the visitor at checkout): `orderNumber`*,
-`customerName`*, `phone`* (11-digit Egyptian mobile), `address`*, `city`*, `notes`,
-`payment` (`cod` / `card`), `items[]`* (product, name, colour, price, qty), `subtotal`*,
-`discount`, `shipping`, `total`*, `promoCode`, `status`, plus timestamps. `*` = required.
+1. **Node.js 18+** — [https://nodejs.org](https://nodejs.org)
+2. **MongoDB** (choose one):
+   - **Local (MongoDB Community Server):** [https://www.mongodb.com/try/download/community](https://www.mongodb.com/try/download/community) — start the service so it listens on `mongodb://127.0.0.1:27017`.
+     - Windows: tick *"Install MongoDB as a Service"* during setup.
+     - macOS: `brew tap mongodb/brew && brew install mongodb-community && brew services start mongodb-community`
+     - Ubuntu: `sudo systemctl start mongod`
+   - **Cloud (MongoDB Atlas):** Create a free cluster, copy the connection string, add `/kilim` before the `?` query string, and set it as `MONGO_URI` in `backend/.env`.
 
-The server recalculates the totals from the prices in the database, so a client cannot send
-its own total. Placing an order also takes the items out of stock.
+### Environment Variables
 
-## API routes
+Copy `backend/.env.example` to `backend/.env` if you want custom values (the server falls back to the defaults below if `.env` is omitted):
 
-Base URL: `http://localhost:5000/api`
+| Variable | Default / Example | Description |
+|----------|-------------------|-------------|
+| `PORT` | `5000` | Port for Express API & static frontend |
+| `MONGO_URI` | `mongodb://127.0.0.1:27017/kilim` | MongoDB connection string (`MONGODB_URI` is also accepted) |
 
-| Method | Route | What it does |
-|---|---|---|
-| GET | `/api/products` | All products. Filters: `?category=Kitchen`, `?search=rug`, `?minPrice=`, `?maxPrice=`, `?featured=true`, `?sort=price-asc\|price-desc\|rating\|name\|featured`, `?limit=6` |
-| GET | `/api/products/:id` | One product. `400` for a malformed id, `404` if it does not exist |
-| POST | `/api/products` | Add a product. `400` if `name`, `category` or `price` is missing or invalid |
-| PUT | `/api/products/:id` | Edit a product (partial update). `400` / `404` as above |
-| DELETE | `/api/products/:id` | Delete a product. `400` / `404` as above |
-| GET | `/api/categories` | The categories with how many products each has (used by the filter chips) |
-| GET | `/api/orders` | All orders, newest first. `?status=new`, `?limit=10` |
-| POST | `/api/orders` | Place an order. `400` if a field is missing, the phone is malformed, an item has no valid `productId` or there is not enough stock; `404` if a product in the order does not exist |
-| GET | `/api/health` | `{ ok: true, db: "connected" }` - quick check that the API and the database are up |
+> **Security:** `.env` and `node_modules/` are listed in `.gitignore`. Never commit `.env` or database credentials.
 
-Example:
+### Install, Seed & Start
 
 ```bash
-curl "http://localhost:5000/api/products?category=Kitchen&sort=price-asc"
-curl -X POST http://localhost:5000/api/orders -H "Content-Type: application/json" \
-  -d '{"customerName":"Mona","phone":"01012345678","address":"12 El Horreya St, Sidi Gaber",
-       "city":"Alexandria","items":[{"productId":"<a product _id>","qty":2}]}'
+cd backend
+npm install
+npm run seed
+npm run dev
 ```
 
-## How the pages use the API
+*(You can also run `npm install`, `npm run seed`, and `npm run dev` from the repository root via the helper `package.json`, or run `npm start` inside `backend/` without `nodemon`.)*
 
-| Page | What it calls |
-|---|---|
-| `index.html` | `GET /api/products?featured=true&limit=6`, `GET /api/products` (count), `GET /api/categories` |
-| `products.html` | `GET /api/categories` for the chips, then `GET /api/products?category=&search=&maxPrice=&sort=` on every filter change |
-| `product.html` | `GET /api/products/:id`, plus `GET /api/products?category=…` for the related items |
-| `cart.html` | `POST /api/orders` at checkout, and the product list for the cart lines |
-| `manage.html` | `GET /api/products`, `POST`, `PUT`, `DELETE /api/products/:id`, `GET /api/orders` |
+Open **[http://localhost:5000](http://localhost:5000)** in your browser. Express serves both the frontend pages and `/api` from the same origin (CORS is also enabled for Live Server).
 
-No product data is written in the HTML or the JavaScript any more: every list on every page
-comes from the API.
+---
 
-## Screenshots
+## API Routes
 
-Light and dark (the dark theme follows the operating system setting).
+Base URL: `http://localhost:5000/api`  
+All error responses return JSON with `{ "error": "..." }` (plus `"errors": [...]` when field-level details are available).
 
-| Page | Light | Dark |
-|---|---|---|
-| Landing | ![landing, light](docs/screenshots/01-landing-light.png) | ![landing, dark](docs/screenshots/02-landing-dark.png) |
-| Shop listing | ![listing, light](docs/screenshots/03-products-light.png) | ![listing, dark](docs/screenshots/04-products-dark.png) |
-| Product details | ![details, light](docs/screenshots/05-product-light.png) | ![details, dark](docs/screenshots/06-product-dark.png) |
-| Cart + checkout | ![cart, light](docs/screenshots/07-cart-light.png) | ![cart, dark](docs/screenshots/09-cart-dark.png) |
-| Manage products | ![manage, light](docs/screenshots/10-manage-light.png) | ![manage, dark](docs/screenshots/11-manage-dark.png) |
-| Order placed | ![order placed](docs/screenshots/08-cart-done-light.png) | |
+| Method | Path | Description | Query Params / Request Body | Status Codes |
+|--------|------|-------------|-----------------------------|--------------|
+| `GET` | `/api/products` | List all products with combinable filters & sorting | Query: `category`, `search`, `minPrice`, `maxPrice`, `featured=true`, `sort=price-asc\|price-desc\|rating\|name\|featured`, `limit` | `200`, `500` |
+| `GET` | `/api/products/:id` | Get a single product by ID | Param: `id` (MongoDB ObjectId) | `200`, `400`, `404`, `500` |
+| `POST` | `/api/products` | Create a new product | Body: `name`*, `category`*, `price`*, `oldPrice`, `stock`, `rating`, `reviews`, `blurb`, `details`, `colors`, `image`, `hue`, `shape`, `featured` | `201`, `400`, `500` |
+| `PUT` | `/api/products/:id` | Update an existing product (`runValidators: true`) | Param: `id`; Body: any product fields to update | `200`, `400`, `404`, `500` |
+| `DELETE` | `/api/products/:id` | Delete a product by ID | Param: `id` | `200`, `400`, `404`, `500` |
+| `GET` | `/api/categories` | List distinct categories with product counts | — | `200`, `500` |
+| `GET` | `/api/orders` | List visitor orders (newest first) | Query: `status`, `limit` (default `50`) | `200`, `500` |
+| `POST` | `/api/orders` | Place a new order (server computes totals & decrements stock) | Body: `customerName`*, `phone`*, `address`*, `city`*, `items`*, `notes`, `payment`, `promoCode` | `201`, `400`, `404`, `500` |
+| `GET` | `/api/health` | Check API and MongoDB connection status | — | `200` |
+| `ALL` | `/api/*` | Fallback for unknown API endpoints | — | `404` |
 
-## Before you submit
+### Example Request & Response
 
-- `npm install`, `npm run seed`, `npm run dev` from a clean clone, and click through the five pages.
-- `node_modules/` and `.env` are in `.gitignore` - check with `git status` that they are not staged.
-- Open the GitHub link in a private window to confirm the repository is public.
-- The last commit before **16 December 2026, 10:00 PM** is the one that gets graded.
+**Request:**
+
+```bash
+curl -X POST http://localhost:5000/api/products \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Terracotta Water Jug",
+    "category": "Kitchen",
+    "price": 340,
+    "stock": 12,
+    "colors": ["Terracotta", "Sand"],
+    "shape": "vase",
+    "hue": 22,
+    "featured": true
+  }'
+```
+
+**Response (`201 Created`):**
+
+```json
+{
+  "message": "Product created",
+  "product": {
+    "_id": "6758a1b2c3d4e5f678901234",
+    "name": "Terracotta Water Jug",
+    "category": "Kitchen",
+    "price": 340,
+    "oldPrice": null,
+    "rating": 0,
+    "reviews": 0,
+    "stock": 12,
+    "blurb": "",
+    "details": [],
+    "colors": ["Terracotta", "Sand"],
+    "image": "",
+    "hue": 22,
+    "shape": "vase",
+    "featured": true,
+    "createdAt": "2026-12-10T00:00:00.000Z",
+    "updatedAt": "2026-12-10T00:00:00.000Z"
+  }
+}
+```
+
+---
+
+## Data Models
+
+### 1. `Product` (`products` collection — Main Collection)
+
+Defined in `backend/models/Product.js` with `{ timestamps: true }`:
+
+| Field | Type | Required | Validation / Default |
+|-------|------|----------|----------------------|
+| `name` | `String` | Yes | `trim: true`, `maxlength: 120` |
+| `category` | `String` | Yes | `trim: true`, `index: true` |
+| `price` | `Number` | Yes | `min: 0` |
+| `oldPrice` | `Number` | No | `default: null`, `min: 0` |
+| `rating` | `Number` | No | `default: 0`, `min: 0`, `max: 5` |
+| `reviews` | `Number` | No | `default: 0`, `min: 0` |
+| `stock` | `Number` | No | `default: 0`, `min: 0` |
+| `blurb` | `String` | No | `default: ""`, `trim: true`, `maxlength: 400` |
+| `details` | `[String]` | No | `default: []` |
+| `colors` | `[String]` | No | `default: []` |
+| `image` | `String` | No | `default: ""`, `trim: true` |
+| `hue` | `Number` | No | `default: 210`, `min: 0`, `max: 360` |
+| `shape` | `String` | No | `enum: ['stripes', 'bowl', 'board', 'lamp', 'candle', 'vase', 'grid', 'basket']`, `default: 'bowl'` |
+| `featured` | `Boolean` | No | `default: false` |
+
+### 2. `Order` (`orders` collection — Second Collection)
+
+Defined in `backend/models/Order.js` with `{ timestamps: true }`:
+
+| Field | Type | Required | Validation / Default |
+|-------|------|----------|----------------------|
+| `orderNumber` | `String` | Yes | `unique: true` (generated server-side, e.g. `K-12345678`) |
+| `customerName` | `String` | Yes | `trim: true` |
+| `phone` | `String` | Yes | `trim: true`, regex `/^01[0125]\d{8}$/` |
+| `address` | `String` | Yes | `trim: true` |
+| `city` | `String` | Yes | `trim: true` |
+| `notes` | `String` | No | `default: ""`, `trim: true` |
+| `payment` | `String` | No | `enum: ['cod', 'card']`, `default: 'cod'` |
+| `items` | `[OrderItem]` | Yes | Non-empty array of `{ product (ObjectId ref Product)*, name*, color, price*, qty* (min 1) }` |
+| `subtotal` | `Number` | Yes | `min: 0` (calculated on server) |
+| `discount` | `Number` | No | `default: 0`, `min: 0` (calculated on server) |
+| `shipping` | `Number` | No | `default: 0`, `min: 0` (calculated on server) |
+| `total` | `Number` | Yes | `min: 0` (calculated on server) |
+| `promoCode` | `String` | No | `default: ""` (`KILIM10` = 10% off) |
+| `status` | `String` | No | `enum: ['new', 'confirmed', 'shipped', 'delivered', 'cancelled']`, `default: 'new'` |
+
+---
+
+## Screenshots (Light & Dark Mode)
+
+Dark mode automatically follows the browser/OS `prefers-color-scheme: dark` setting. To capture or verify dark mode screenshots in Chrome DevTools: open **DevTools → Command Menu (`Ctrl+Shift+P` / `Cmd+Shift+P`) → type `Rendering` → set "Emulate CSS media feature prefers-color-scheme" to `dark`**.
+
+| Page | Light Mode | Dark Mode |
+|------|------------|-----------|
+| Landing (`index.html`) | ![Landing light](docs/screenshots/01-landing-light.png) | ![Landing dark](docs/screenshots/02-landing-dark.png) |
+| Shop Listing (`products.html`) | ![Products light](docs/screenshots/03-products-light.png) | ![Products dark](docs/screenshots/04-products-dark.png) |
+| Product Details (`product.html`) | ![Product details light](docs/screenshots/05-product-light.png) | ![Product details dark](docs/screenshots/06-product-dark.png) |
+| Cart & Checkout (`cart.html`) | ![Cart light](docs/screenshots/07-cart-light.png) | ![Cart dark](docs/screenshots/09-cart-dark.png) |
+| Order Confirmation (`cart.html`) | ![Order placed light](docs/screenshots/08-cart-done-light.png) | ![Order placed dark](docs/screenshots/12-cart-done-dark.png) |
+| Manage Products & Orders (`manage.html`) | ![Manage light](docs/screenshots/10-manage-light.png) | ![Manage dark](docs/screenshots/11-manage-dark.png) |
+
+### Screenshots to Take / Refresh
+
+Save all screenshots inside `docs/screenshots/`:
+
+1. `01-landing-light.png` & `02-landing-dark.png` — Landing page showing hero, featured products, and categories.
+2. `03-products-light.png` & `04-products-dark.png` — Shop listing page with filters and product grid.
+3. `05-product-light.png` & `06-product-dark.png` — Product details page with gallery, options, and related items.
+4. `07-cart-light.png` & `09-cart-dark.png` — Cart page with items and checkout form.
+5. `08-cart-done-light.png` & `12-cart-done-dark.png` — Order confirmation banner after submitting checkout.
+6. `10-manage-light.png` & `11-manage-dark.png` — Manage page with product form, products table, and visitor orders table.
