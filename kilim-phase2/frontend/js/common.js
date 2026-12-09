@@ -12,16 +12,23 @@
   const money=n=>Number(n).toLocaleString('en-US')+' '+CONFIG.currency;
   const byId=id=>window.PRODUCTS.find(p=>String(p.id)===String(id));
 
-  /* ----- catalog: the product list, loaded once per page from the API ----- */
+  /* ----- catalog: the product list, loaded from the API ----- */
   window.PRODUCTS=[];
   let catalogPromise=null;
-  function loadCatalog(){
-    if(!catalogPromise){
-      catalogPromise=window.API.getProducts().then(list=>{window.PRODUCTS=list.products;return window.PRODUCTS});
+  function registerProducts(list){
+    if(!Array.isArray(list))return;
+    const map=new Map(window.PRODUCTS.map(p=>[String(p.id),p]));
+    list.forEach(p=>{if(p&&p.id!=null)map.set(String(p.id),p)});
+    window.PRODUCTS=Array.from(map.values());
+  }
+  function loadCatalog(force=false){
+    if(force||!catalogPromise){
+      catalogPromise=window.API.getProducts()
+        .then(list=>{window.PRODUCTS=list.products;return window.PRODUCTS})
+        .catch(err=>{catalogPromise=null;throw err});
     }
     return catalogPromise;
   }
-  loadCatalog().catch(()=>{});   // pages await it; this just stops a console warning
 
   /* Placeholder artwork (SVG data-URI, 1:1). If the product has `image` in the
      database, that wins. */
@@ -75,9 +82,21 @@
         </div></div></article>`;
   }
   /* one click handler for any [data-add] button on any page */
-  document.addEventListener('click',e=>{
+  document.addEventListener('click',async e=>{
     const b=e.target.closest('[data-add]');if(!b||b.dataset.add===''||b.dataset.detail)return;
-    const p=byId(b.dataset.add);if(!p)return;Cart.add(p.id,1,p.colors[0]);toast(p.name+' added to cart');
+    const id=b.dataset.add;
+    let p=byId(id);
+    if(!p){
+      try{
+        p=await window.API.getProduct(id);
+        registerProducts([p]);
+      }catch(err){
+        toast(err.message||'Could not add product to cart');
+        return;
+      }
+    }
+    Cart.add(p.id,1,(p.colors&&p.colors[0])||'');
+    toast(p.name+' added to cart');
   });
 
   /* ----- toast ----- */
@@ -108,5 +127,5 @@
   window.addEventListener('storage',updateBadge);
   document.addEventListener('DOMContentLoaded',renderChrome);
 
-  window.Store={CONFIG,Cart,esc,money,byId,img,toast,cardHTML,loadCatalog};
+  window.Store={CONFIG,Cart,esc,money,byId,img,toast,cardHTML,loadCatalog,registerProducts};
 })();

@@ -54,7 +54,7 @@
 
     const data = await res.json().catch(function () { return null; });
     if (!res.ok) {
-      const err = new Error((data && data.message) || 'Request failed (' + res.status + ')');
+      const err = new Error((data && (data.error || data.message)) || 'Request failed (' + res.status + ')');
       err.status = res.status;
       err.errors = data && data.errors;
       throw err;
