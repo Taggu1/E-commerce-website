@@ -4,26 +4,26 @@
    (zero blur), clashing flat colours, oversized type, stickers.
    Change colours/fonts ONLY here via the design tokens.
    ========================================================= */
-@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
 :root{
-  --bg:#E4DCFF;            /* lilac page */
+  --bg:#FAFAFA;            /* warm off-white matching landing light theme */
   --surface:#FFFFFF;
-  --ink:#000000; --ink-soft:#2B2B2B;
-  --line:#000000;          /* border + shadow colour */
-  --on-color:#000000;      /* text that sits on coloured fills (always black) */
-  --accent:#FF5CAA;        /* hot pink: primary actions */
-  --accent-2:#B8FF3D;      /* neon lime */
-  --accent-3:#4DD4FF;      /* sky */
-  --accent-4:#FFD93B;      /* yellow */
-  --accent-ink:#000000;
-  --surface-2:#FFF27A;     /* hover / focus fill */
-  --sale:#FF3B30; --ok:#0A7A3B;
+  --ink:#18191D; --ink-soft:#5E616C;
+  --line:#18191D;          /* border + shadow colour */
+  --on-color:#18191D;      /* text that sits on coloured fills */
+  --accent:#D4A359;        /* warm gold matching landing page */
+  --accent-2:#E8CFA0;      /* soft sand */
+  --accent-3:#C28E3E;      /* deep gold */
+  --accent-4:#F4E6C8;      /* warm cream */
+  --accent-ink:#18191D;
+  --surface-2:#F4E6C8;     /* hover / focus fill */
+  --sale:#C0392B; --ok:#0A7A3B;
   --bw:3px;                /* border width */
   --sh:6px 6px 0 var(--line);
   --sh-sm:4px 4px 0 var(--line);
-  --font-head:'Archivo Black','Arial Black',Impact,sans-serif;
-  --font-body:'Archivo',system-ui,sans-serif;
+  --font-head:'Cormorant Garamond',Georgia,serif;
+  --font-body:'Plus Jakarta Sans',system-ui,sans-serif;
   --r-sm:0; --r-md:0; --r-lg:0;
   --container:1200px;
 }
@@ -134,21 +134,20 @@ p{margin:0 0 1em}
    The same design, only the tokens change: the page goes near-black, borders and
    hard shadows go white so the neo-brutalist edges still read, and the accent
    colours stay as they are. Light mode above is untouched. */
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#14121B;
-    --surface:#241F31;
-    --ink:#F6F2FF;
-    --ink-soft:#C7BEDD;
-    --line:#F6F2FF;
-    --on-color:#000000;
-    --surface-2:#3B3450;
-    --sale:#FF5C4D;
-    --ok:#3DDC84;
-    color-scheme:dark;
-  }
-  .marquee{background:var(--accent-2);color:#000;border-bottom-color:var(--line)}
-  .card__media{border-bottom-color:var(--line)}
-  .summary,.filters,.done{box-shadow:8px 8px 0 var(--line)}
-  .promo input,.filters input[type=search],.filters input[type=range]{background:#fff;color:#000}
+/* ponytail: common.js always sets data-theme immediately, no duplicate @media dark block needed */
+:root[data-theme="dark"]{
+  --bg:#18191D;
+  --surface:#212227;
+  --ink:#F4F4F6;
+  --ink-soft:#9D9FA8;
+  --line:#F4F4F6;
+  --on-color:#18191D;
+  --surface-2:#2E3036;
+  --sale:#FF5C4D;
+  --ok:#3DDC84;
+  color-scheme:dark;
 }
+:root[data-theme="dark"] .marquee{background:var(--accent-2);color:#18191D;border-bottom-color:var(--line)}
+:root[data-theme="dark"] .card__media{border-bottom-color:var(--line)}
+:root[data-theme="dark"] .summary,:root[data-theme="dark"] .filters,:root[data-theme="dark"] .done{box-shadow:8px 8px 0 var(--line)}
+:root[data-theme="dark"] .promo input,:root[data-theme="dark"] .filters input[type=search],:root[data-theme="dark"] .filters input[type=range]{background:#fff;color:#18191D}

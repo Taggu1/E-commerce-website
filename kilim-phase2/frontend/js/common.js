@@ -107,16 +107,30 @@
   }
 
   /* ----- header / footer ----- */
+  function getTheme(){return localStorage.getItem('kilim_theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+  function applyTheme(theme){
+    document.documentElement.setAttribute('data-theme',theme);
+    try{localStorage.setItem('kilim_theme',theme)}catch(e){}
+    const btn=document.getElementById('theme-toggle');
+    if(btn)btn.textContent=theme==='dark'?'Light Theme':'Dark Theme';
+  }
+  applyTheme(getTheme());
   function updateBadge(){document.querySelectorAll('[data-cart-count]').forEach(b=>{const n=Cart.count();b.textContent=n;b.hidden=!n})}
   function renderChrome(){
+    const saved=getTheme();
+    applyTheme(saved);
     const msg=`★ FREE DELIVERY OVER ${CONFIG.freeShippingOver} ${CONFIG.currency} ★ HANDMADE IN EGYPT ★ 14-DAY RETURNS ★ CODE KILIM10 = 10% OFF `;
     const mq=`<span>${msg.repeat(4)}</span>`.repeat(2);
     const page=document.body.dataset.page,h=document.getElementById('site-header'),f=document.getElementById('site-footer');
     if(h){h.className='site-header';h.innerHTML=`<div class="marquee" aria-hidden="true"><div class="marquee__track">${mq}</div></div><div class="container site-header__bar">
       <a class="brand" href="index.html">${CONFIG.brand}</a>
       <nav class="nav" id="nav" aria-label="Main">${NAV.map(n=>`<a href="${n.href}" ${n.page===page?'aria-current="page"':''}>${n.label}${n.badge?'<span class="count" data-cart-count hidden>0</span>':''}</a>`).join('')}</nav>
-      <button class="icon-btn menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false">☰</button></div>`;
-      h.querySelector('#menu-btn').onclick=e=>{const o=h.querySelector('#nav').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o)};}
+      <div style="display:flex;align-items:center;gap:.5rem">
+        <button type="button" class="btn btn--sm btn--ghost" id="theme-toggle" aria-label="Toggle Light or Dark Theme">${saved==='dark'?'Light Theme':'Dark Theme'}</button>
+        <button class="icon-btn menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false">☰</button>
+      </div></div>`;
+      h.querySelector('#menu-btn').onclick=e=>{const o=h.querySelector('#nav').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o)};
+      h.querySelector('#theme-toggle').onclick=()=>{const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';applyTheme(next)};}
     if(f){f.className='site-footer';f.innerHTML=`<div class="container site-footer__cols">
       <div><strong>${CONFIG.brand}</strong><p class="muted">Handmade home goods from Egyptian workshops.</p></div>
       <ul><li><a href="products.html">Shop all</a></li><li><a href="cart.html">Your cart</a></li><li><a href="manage.html">Manage products</a></li></ul>

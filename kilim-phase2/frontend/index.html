@@ -1,69 +1,370 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kilim | Handmade home goods from Egypt</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23FF5CAA' stroke='%23000' stroke-width='6'/%3E%3Ctext x='32' y='46' font-family='Arial Black,Arial' font-size='36' font-weight='900' text-anchor='middle' fill='%23000'%3EK%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/landing.css">
-  <script src="js/api.js" defer></script>
-  <script src="js/common.js" defer></script>
-  <script src="js/landing.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KILIM | Handcrafted Egyptian Home Goods</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/home.css">
+  <script src="js/home.js" defer></script>
 </head>
-<body data-page="home">
-  <div id="site-header"></div>
 
-  <main>
-    <section class="container hero">
-      <div class="hero__text">
-        <p class="kicker">Handmade in Egypt &middot; small workshops, small runs</p>
-        <h1>Made by hand, kept for years</h1>
-        <p class="lede">Kilims, stoneware and brass lights from workshops in Fayoum, Cairo and Alexandria. Honest materials, fair prices, delivered across Egypt in 2-5 days.</p>
-        <div class="hero__cta">
-          <a class="btn" href="products.html">Shop all</a>
-          <a class="btn btn--ghost" href="#featured-wrap">Featured this week</a>
+<body>
+  <div class="page-frame">
+
+    <!-- 1. HERO SECTION (1280 x 785) -->
+    <section class="hero" id="home">
+      <div class="hero__overlay"></div>
+
+      <header class="navbar">
+        <a href="index.html" class="brand-logo">KILIM</a>
+
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <a href="#home">Home</a>
+          <a href="#services">Services</a>
+          <a href="#about">About us</a>
+          <a href="products.html">Catalog</a>
+          <a href="#locations">Workshops</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle Light or Dark Theme">
+            Light Theme
+          </button>
+          <a href="cart.html" class="btn-book">Cart (<span id="nav-cart-count">0</span>)</a>
         </div>
-        <dl class="stats">
-          <div><dt>Pieces in the shop</dt><dd id="stat-pieces">&ndash;</dd></div>
-          <div><dt>Categories</dt><dd id="stat-cats">&ndash;</dd></div>
-          <div><dt>Prices from</dt><dd id="stat-from">&ndash;</dd></div>
-        </dl>
+      </header>
+
+      <div class="hero__content">
+        <h1>Find Your Perfect Piece – Woven In Comfort, Anywhere</h1>
+        <p>Discover Handpicked Egyptian Kilims, Stoneware, And Olive Wood That Combine Comfort, Style, And Unforgettable
+          Craft.</p>
       </div>
-      <div class="hero__art" aria-hidden="true">
-        <div class="sticker sticker--a">100% handmade</div>
-        <div class="sticker sticker--b">KILIM10 &minus; 10%</div>
-        <div class="sticker sticker--c">Free delivery 1500+</div>
-        <div class="hero__block"></div>
+
+      <a href="#about" class="hero__scroll" aria-label="Scroll down">&#8964;</a>
+    </section>
+
+    <!-- 2. ABOUT US SPLIT SECTION -->
+    <section class="section about" id="about">
+      <div class="container about__grid">
+        <div class="about__left">
+          <div class="exp-badge">
+            <strong>35</strong>
+            <span class="exp-badge__divider"></span>
+            <span class="exp-badge__label">Years<br>of craft</span>
+          </div>
+          <div class="about__heading">
+            <span class="eyebrow">About Us</span>
+            <h2>Who We Are: Crafting Timeless Kilims, One Loom At A Time</h2>
+          </div>
+        </div>
+
+        <div class="about__right">
+          <p>
+            At our core, we believe that every home deserves pieces that feel alive with heritage. With a passion for
+            quality and small-batch artistry, we carefully curate handwoven kilims, wheel-thrown stoneware, and olive
+            wood goods crafted in Fayoum and Old Cairo—ensuring warmth, durability, and timeless character in every
+            room.
+          </p>
+        </div>
       </div>
     </section>
 
-    <section class="container section" id="featured-wrap">
-      <div class="section-head">
-        <h2>Featured this week</h2>
-        <a class="btn btn--ghost btn--sm" href="products.html">See everything</a>
+    <!-- 3. FOUR CATEGORY CARDS (270 x 360 each) -->
+    <section class="section categories">
+      <div class="container">
+        <div class="cat-cards">
+          <a href="products.html?cat=Rugs" class="cat-card">
+            <img src="assets/cat-rugs.webp" width="270" height="360" alt="Handwoven Kilim Rugs">
+            <div class="cat-card__shade"></div>
+            <h3>Kilim Rugs</h3>
+          </a>
+          <a href="products.html?cat=Ceramics" class="cat-card">
+            <img src="assets/cat-stoneware.jpg" width="270" height="360" alt="Fayoum Stoneware">
+            <div class="cat-card__shade"></div>
+            <h3>Stoneware</h3>
+          </a>
+          <a href="products.html?cat=Woodwork" class="cat-card">
+            <img src="assets/cat-wood.jpg" width="270" height="360" alt="Olive Wood Craft">
+            <div class="cat-card__shade"></div>
+            <h3>Olive Wood</h3>
+          </a>
+          <a href="products.html?cat=Lighting" class="cat-card">
+            <img src="assets/cat-brass.webp" width="270" height="360" alt="Hammered Brass and Copper">
+            <div class="cat-card__shade"></div>
+            <h3>Brasswork</h3>
+          </a>
+        </div>
       </div>
-      <div class="grid" id="featured"></div>
-      <div class="empty" id="featured-empty" hidden>
-        <h2>Nothing featured yet</h2>
-        <p class="muted">Mark products as featured on the manage page and they show up here.</p>
+    </section>
+
+    <!-- 4. OUR SERVICES (Borderless 4-Column Grid) -->
+    <section class="section services" id="services">
+      <div class="container">
+        <div class="services__grid">
+          <div class="services__intro">
+            <span class="eyebrow">Our Services</span>
+            <h2>Experience Quality, Convenience, And Care</h2>
+          </div>
+
+          <article class="service-item">
+            <div class="service-item__icon" aria-hidden="true">&#9788;</div>
+            <h3>Pure Wool</h3>
+            <p>Flat-woven on traditional wooden looms using unbleached Egyptian sheep wool.</p>
+          </article>
+
+          <article class="service-item">
+            <div class="service-item__icon" aria-hidden="true">&#10047;</div>
+            <h3>Natural Dyes</h3>
+            <p>Botanical indigo, madder root, and pomegranate pigments built to age gracefully.</p>
+          </article>
+
+          <article class="service-item">
+            <div class="service-item__icon" aria-hidden="true">&#9992;</div>
+            <h3>Fast Delivery</h3>
+            <p>Tracked doorstep shipping across Alexandria, Cairo, and Giza within 2–5 days.</p>
+          </article>
+
+          <article class="service-item">
+            <div class="service-item__icon" aria-hidden="true">&#9986;</div>
+            <h3>Custom Sizes</h3>
+            <p>Commission hallway runners and living room rugs tailored to your exact floor plan.</p>
+          </article>
+
+          <article class="service-item">
+            <div class="service-item__icon" aria-hidden="true">&#9878;</div>
+            <h3>Artisan Direct</h3>
+            <p>Zero showroom middlemen—every order directly supports independent weavers.</p>
+          </article>
+
+          <article class="service-item">
+            <div class="service-item__icon" aria-hidden="true">&#9749;</div>
+            <h3>Food-Safe Glaze</h3>
+            <p>Lead-free mineral glazes and raw beeswax finishes on all tableware pieces.</p>
+          </article>
+
+          <article class="service-item">
+            <div class="service-item__icon" aria-hidden="true">&#8634;</div>
+            <h3>Easy Returns</h3>
+            <p>Try any piece in your space with simple, 14-day hassle-free exchanges.</p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="container section">
-      <h2>Shop by category</h2>
-      <div class="cats" id="cats"></div>
+    <!-- 5. WHY CHOOSE US (Image + Corner Seal + 4th Accordion Open) -->
+    <section class="section why-us">
+      <div class="container why-us__grid">
+        <div class="why-us__media">
+          <img src="https://ak1.ostkcdn.com/images/products/is/images/direct/076a8dc26be319d18bdfdb46dcfd219737b6eac9/SAFAVIEH-Handmade-Kilim-Collection-Yosra-Transitional-Cotton-Rug.jpg?impolicy=medium" width="530" height="450" alt="Handwoven Kilim Interior">
+          <span class="why-us__seal" aria-hidden="true">&#10022;</span>
+        </div>
+
+        <div class="why-us__content">
+          <span class="eyebrow">Why Choose Us</span>
+          <h2>Unmatched Quality, Trust, And Service</h2>
+
+          <div class="accordion" id="faq-accordion">
+            <div class="accordion__item">
+              <button type="button" class="accordion__trigger" aria-expanded="false">
+                <span>What materials are used in your rugs?</span>
+                <span class="accordion__chevron">&#8964;</span>
+              </button>
+              <div class="accordion__panel">
+                <p>Every kilim is hand-loomed from 100% spun Egyptian wool over a durable cotton warp using natural
+                  botanical dyes.</p>
+              </div>
+            </div>
+
+            <div class="accordion__item">
+              <button type="button" class="accordion__trigger" aria-expanded="false">
+                <span>Is nationwide shipping included?</span>
+                <span class="accordion__chevron">&#8964;</span>
+              </button>
+              <div class="accordion__panel">
+                <p>Orders over 1,500 EGP qualify for complimentary tracked delivery anywhere in Egypt.</p>
+              </div>
+            </div>
+
+            <div class="accordion__item">
+              <button type="button" class="accordion__trigger" aria-expanded="false">
+                <span>Are custom dimensions allowed?</span>
+                <span class="accordion__chevron">&#8964;</span>
+              </button>
+              <div class="accordion__panel">
+                <p>Yes—our Fayoum workshop weaves custom runner and room sizes within 14 to 21 days.</p>
+              </div>
+            </div>
+
+            <div class="accordion__item is-open">
+              <button type="button" class="accordion__trigger" aria-expanded="true">
+                <span>How can I order?</span>
+                <span class="accordion__chevron">&#8963;</span>
+              </button>
+              <div class="accordion__panel">
+                <p>Ordering is easy through our online catalog: simply browse the collection, add your pieces to the
+                  cart, and apply code KILIM10 at checkout.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section class="container section">
-      <ul class="promises">
-        <li><strong>Free delivery</strong> on orders over 1500 EGP</li>
-        <li><strong>14-day returns</strong> on anything unused</li>
-        <li><strong>Cash or card</strong> when the courier arrives</li>
-      </ul>
-    </section>
-  </main>
+    <!-- 6. TESTIMONIALS (Top-Right Arrows + Google G Cards) -->
+    <section class="section testimonials">
+      <div class="container">
+        <div class="testimonials__head">
+          <div>
+            <span class="eyebrow">Testimonials</span>
+            <h2>What Our Clients Say</h2>
+          </div>
+          <div class="testimonials__nav">
+            <button type="button" class="circle-arrow" id="review-prev"
+              aria-label="Previous testimonial">&#8592;</button>
+            <button type="button" class="circle-arrow" id="review-next" aria-label="Next testimonial">&#8594;</button>
+          </div>
+        </div>
 
-  <div id="site-footer"></div>
+        <div class="testimonials__grid">
+          <article class="review-card">
+            <div class="review-card__top">
+              <img src="assets/avatar-1.jpg" width="48" height="48" alt="Karim Mansour">
+              <div>
+                <h3>Karim Mansour</h3>
+                <span class="review-card__meta">Verified Buyer · 12 reviews</span>
+                <div class="review-card__rating">
+                  <span class="stars" aria-label="5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                  <span class="review-card__time">2 months ago</span>
+                </div>
+              </div>
+              <span class="google-badge" aria-hidden="true">G</span>
+            </div>
+            <p>"The weave quality was impeccable, the natural colors were rich, and the rug transformed our living room
+              immediately."</p>
+          </article>
+
+          <article class="review-card">
+            <div class="review-card__top">
+              <img src="assets/avatar-2.jpg" width="48" height="48" alt="Nadia El-Shazly">
+              <div>
+                <h3>Nadia El-Shazly</h3>
+                <span class="review-card__meta">Interior Stylist · 27 reviews</span>
+                <div class="review-card__rating">
+                  <span class="stars" aria-label="5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                  <span class="review-card__time">4 months ago</span>
+                </div>
+              </div>
+              <span class="google-badge" aria-hidden="true">G</span>
+            </div>
+            <p>"The attention to detail in the stoneware glazes and olive wood grain made every piece feel truly
+              heirloom-grade."</p>
+          </article>
+        </div>
+
+        <div class="slider-dots" id="testimonial-dots">
+          <button type="button" class="dot is-active" data-slide="0" aria-label="Slide 1"></button>
+          <button type="button" class="dot" data-slide="1" aria-label="Slide 2"></button>
+          <button type="button" class="dot" data-slide="2" aria-label="Slide 3"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. WORKSHOP AREAS (Overlapping Title + Edge Peeks + Progress Track) -->
+    <section class="section showcase" id="locations">
+      <div class="container">
+        <span class="eyebrow">Workshop Areas</span>
+        <h2>Explore Our Extensive Craft Offerings</h2>
+        <p class="showcase__sub">Explore our range of Egyptian crafts created to elevate your home. From hand-loomed
+          Fayoum kilims to hammered Old Cairo brassware, we bring authentic heritage to every corner.</p>
+      </div>
+
+      <div class="showcase__stage">
+        <div class="showcase__peek showcase__peek--left">
+          <img id="showcase-prev-img" src="assets/showcase-3.jpg" width="560" height="340" alt="Old Cairo Workshop">
+        </div>
+
+        <div class="showcase__center-wrap">
+          <h3 class="showcase__overlap-title" id="showcase-title">Fayoum-Looms</h3>
+          <div class="showcase__main">
+            <img id="showcase-main-img" src="assets/showcase-1.jpg" width="560" height="340"
+              alt="Fayoum Looms Showcase">
+            <div class="showcase__shade"></div>
+          </div>
+        </div>
+
+        <div class="showcase__peek showcase__peek--right">
+          <img id="showcase-next-img" src="assets/showcase-2.jpg" width="560" height="340" alt="Tunis Pottery Studio">
+        </div>
+      </div>
+
+      <div class="container showcase__footer">
+        <button type="button" class="showcase__loc-btn" id="showcase-next">
+          Find<br>Your Workshop
+        </button>
+        <div class="showcase__track" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1">
+          <span class="showcase__thumb" id="showcase-thumb"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. BOTTOM CTA BANNER -->
+    <section class="section cta-strip">
+      <div class="container">
+        <div class="cta-banner">
+          <p>Discover your ideal piece effortlessly—browse our curated catalog and enjoy exceptional comfort and
+            heritage.</p>
+          <a href="products.html" class="cta-banner__btn">Explore Our Catalog to order your handcrafted piece</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. FOOTER -->
+    <footer class="footer">
+      <div class="container footer__top">
+        <a href="index.html" class="footer__logo">KILIM</a>
+
+        <ul class="footer__col footer__col--bullets">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#about">About Us</a></li>
+        </ul>
+
+        <ul class="footer__col footer__col--bullets">
+          <li><a href="products.html">Catalog</a></li>
+          <li><a href="#locations">Workshops</a></li>
+          <li><a href="cart.html">Shopping Cart</a></li>
+        </ul>
+
+        <div class="footer__col">
+          <strong class="footer__head">Contact Info</strong>
+          <span>&#9742; +20 100 555 0194</span>
+          <span>&#9906; Egypt, Alexandria &amp; Fayoum</span>
+        </div>
+
+        <ul class="footer__col footer__col--bullets">
+          <li><a href="mailto:studio@kilimstore.eg">studio@kilimstore.eg</a></li>
+          <li><a href="mailto:orders@kilimstore.eg">orders@kilimstore.eg</a></li>
+          <li><a href="mailto:workshops@kilimstore.eg">workshops@kilimstore.eg</a></li>
+        </ul>
+      </div>
+
+      <div class="container footer__bottom">
+        <span>&copy; 2026 Kilim Store. All Rights Reserved.</span>
+        <div class="footer__socials" aria-label="Social links">
+          <a href="products.html" aria-label="LinkedIn">in</a>
+          <a href="products.html" aria-label="Instagram">&#9678;</a>
+          <a href="products.html" aria-label="Facebook">f</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
 </body>
+
 </html>
